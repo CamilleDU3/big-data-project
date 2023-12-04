@@ -9,6 +9,10 @@ services:
         environment:
             - TZ=UTC
             - ZOOKEEPER_HOST=host.docker.internal
+        volumes:
+            - ./kafka-config:/home
+            - ./kafka-logs:/var/lib/kafka
+        command: ["kafka-server-start.sh", "/home/server.properties"]
         ports:
             - 9092:9092
         image: ubuntu/kafka:3.1-22.04_beta
