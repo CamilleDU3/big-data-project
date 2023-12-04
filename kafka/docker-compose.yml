@@ -1,0 +1,14 @@
+name: dung
+services:
+    zookeeper:
+        ports:
+            - 2181:2181
+        image: ubuntu/zookeeper:edge
+    kafka:
+        container_name: kafka
+        environment:
+            - TZ=UTC
+            - ZOOKEEPER_HOST=host.docker.internal
+        ports:
+            - 9092:9092
+        image: ubuntu/kafka:3.1-22.04_beta
