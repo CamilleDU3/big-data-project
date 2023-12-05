@@ -8,7 +8,7 @@ import java.sql.SQLException;
 
 public class App {
     public static void main(String[] args) {
-        String jdbcUrl = "jdbc:postgresql://host.docker.internal:5432/dung";//System.getenv("DATABASE_URL");
+        String jdbcUrl = "jdbc:postgresql://localhost:5432/dung";//System.getenv("DATABASE_URL");
         String username = "dung";//System.getenv("DATABASE_USER");
         String password = "dung";//System.getenv("DATABASE_PASSWORD");
 

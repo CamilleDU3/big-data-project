@@ -45,5 +45,8 @@ services:
         depends_on:
             - postgres
             - kafka
+        ports:
+            - 8080:8080
+            - 80:80
         image: openjdk:latest
         
