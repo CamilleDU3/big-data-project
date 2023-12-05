@@ -1,0 +1,8 @@
+#to compile the jar with dependency
+mvn clean compile assembly:single 
+
+#to get the ip of the container
+docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}" [container's name]
+
+#(doesn't work) removes the database and tables of container, it doesn't do it by default
+docker compose down -v 

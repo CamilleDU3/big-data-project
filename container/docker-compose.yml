@@ -19,7 +19,7 @@ services:
             - ./kafka/logs:/var/lib/kafka
         ports:
             - 29092:29092
-        image: ubuntu/kafka:latest
+        image: ubuntu/kafka:3.1-22.04_beta
 
     postgres:
         container_name: postgres
@@ -27,9 +27,11 @@ services:
             POSTGRES_USER: dung
             POSTGRES_PASSWORD: dung
             POSTGRES_DB: dung
+        volumes:
+            - "./postgres/create-db.sql:/docker-entrypoint-initdb.d/init.sql"
         ports:
-            - "5432:5432"
-        image: postgres:latest
+            - 5432:5432
+        image: postgres:16.1
         
     java_app:
         container_name: spark
@@ -39,7 +41,7 @@ services:
             DATABASE_URL: jdbc:postgresql://postgres:5432/dung
             DATABASE_USER: dung
             DATABASE_PASSWORD: dung
-        command: ["java", "-jar", "/app/java/spark.jar"]
+        command: ["java", "-jar", "/app/java/dung-1.0-SNAPSHOT-jar-with-dependencies.jar"]
         depends_on:
             - postgres
             - kafka
