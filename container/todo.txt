@@ -1,0 +1,9 @@
+log from postgres container:  
+postgres     | Success. You can now start the database server using:
+postgres     |
+postgres     |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+postgres     |
+postgres     | waiting for server to start....2023-12-05 17:55:17.679 UTC [49] LOG:  starting PostgreSQL 16.1 (Debian 16.1-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+postgres     | 2023-12-05 17:55:17.682 UTC [49] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres     | 2023-12-05 17:55:17.689 UTC [52] LOG:  database system was shut down at 2023-12-05 17:55:15 UTC
+postgres     | 2023-12-05 17:55:17.694 UTC [49] LOG:  database system is ready to accept connections
