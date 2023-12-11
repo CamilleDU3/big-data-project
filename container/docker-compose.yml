@@ -31,6 +31,7 @@ services:
             - "./postgres/create-db.sql:/docker-entrypoint-initdb.d/init.sql"
         ports:
             - 5432:5432
+            - 8080:8080
         image: postgres:16.1
         
     java_app:
@@ -49,4 +50,7 @@ services:
             - 8080:8080
             - 80:80
         image: openjdk:latest
+    
+    network:
+
         

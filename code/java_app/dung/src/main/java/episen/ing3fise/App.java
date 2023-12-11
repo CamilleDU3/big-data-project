@@ -8,9 +8,9 @@ import java.sql.SQLException;
 
 public class App {
     public static void main(String[] args) {
-        String jdbcUrl = "jdbc:postgresql://localhost:5432/dung";//System.getenv("DATABASE_URL");
-        String username = "dung";//System.getenv("DATABASE_USER");
-        String password = "dung";//System.getenv("DATABASE_PASSWORD");
+        String jdbcUrl = System.getenv("DATABASE_URL");
+        String username = System.getenv("DATABASE_USER");
+        String password = System.getenv("DATABASE_PASSWORD");
 
         
         try {
@@ -22,7 +22,7 @@ public class App {
                 System.out.println("Connected to the PostgreSQL server.");
 
                 // Sample query
-                String query = "SELECT * FROM dung";
+                String query = "SELECT * FROM worker";
                 try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
                     try (ResultSet resultSet = preparedStatement.executeQuery()) {
                         while (resultSet.next()) {
