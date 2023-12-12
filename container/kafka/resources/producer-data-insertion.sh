@@ -1,0 +1,1 @@
+kafka-console-producer.sh --broker-list <broker_list> --topic insertion fr-esr-insertion_professionnelle-master_donnees_nationales.csv

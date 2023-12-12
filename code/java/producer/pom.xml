@@ -4,11 +4,11 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>episen.ing3fise</groupId>
-  <artifactId>dung</artifactId>
+  <groupId>com.example</groupId>
+  <artifactId>producer</artifactId>
   <version>1.0-SNAPSHOT</version>
 
-  <name>dung</name>
+  <name>producer</name>
   <!-- FIXME change it to the project's website -->
   <url>http://www.example.com</url>
 
@@ -19,22 +19,23 @@
   </properties>
 
   <dependencies>
-    <!-- https://mvnrepository.com/artifact/org.postgresql/postgresql -->
     <dependency>
-      <groupId>org.postgresql</groupId>
-      <artifactId>postgresql</artifactId>
-      <version>42.7.0</version>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>3.3.1</version>
     </dependency>
-  </dependencies>
 
+  </dependencies>
+  
   <build>
     <plugins>
+      <!-- App.java -->
       <plugin>
         <artifactId>maven-assembly-plugin</artifactId>
         <configuration>
           <archive>
             <manifest>
-              <mainClass>episen.ing3fise.App</mainClass>
+              <mainClass>com.example.App</mainClass>
             </manifest>
           </archive>
           <descriptorRefs>

@@ -1,26 +1,37 @@
 name: dung
 services:
-    zookeeper:
-        container_name: zookeeper
-        ports:
-            - 2181:2181
-        image: ubuntu/zookeeper:edge
-
-    kafka:
-        container_name: kafka
+    kafka1:
+        image: 'bitnami/kafka:3.3.1'
+        container_name: kafka1
         environment:
-            KAFKA_BROKER_ID: 1
-            KAFKA_ZOOKEEPER_CONNECT: zookeeper-1:2181,zookeeper-2:2181
-            KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:9092,PLAINTEXT_HOST://localhost:29092
-            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-            KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+            - KAFKA_ENABLE_KRAFT=yes
+            - KAFKA_CFG_PROCESS_ROLES=broker,controller
+            - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+            - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+            - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+            - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka1:9092
+            - KAFKA_CFG_BROKER_ID=1
+            - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka1:9093
+            - ALLOW_PLAINTEXT_LISTENER=yes
+            - KAFKA_KRAFT_CLUSTER_ID=r4zt_wrqTRuT7W2NJsB_GA
+            - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
         volumes:
-            - ./kafka/logs:/var/lib/kafka
+            - ./kafka/logs:/var/lib/kafka/data
+            - ./kafka/resources:/home
+        command: >
+            /bin/sh -c "
+            /opt/bitnami/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic Insertion &&
+            /opt/bitnami/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --producer.config /opt/bitnami/kafka/config/producer.properties --topic Insertion < /home/fr-esr-insertion_professionnelle-master_donnees_nationales.csv
+            "
+    kafka-ui:
+        container_name: kafka-ui
+        image: 'provectuslabs/kafka-ui:latest'
         ports:
-            - 29092:29092
-        image: ubuntu/kafka:3.1-22.04_beta
-
+        - "8080:8080"
+        environment:
+        - KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS=kafka1:9092
+        - KAFKA_CLUSTERS_0_NAME=r4zt_wrqTRuT7W2NJsB_GA
+    
     postgres:
         container_name: postgres
         environment:
@@ -31,7 +42,6 @@ services:
             - "./postgres/create-db.sql:/docker-entrypoint-initdb.d/init.sql"
         ports:
             - 5432:5432
-            - 8080:8080
         image: postgres:16.1
         
     java_app:
@@ -45,12 +55,9 @@ services:
         command: ["java", "-jar", "/app/java/dung-1.0-SNAPSHOT-jar-with-dependencies.jar"]
         depends_on:
             - postgres
-            - kafka
+            - kafka1
         ports:
-            - 8080:8080
+            #- 8080:8080
             - 80:80
         image: openjdk:latest
-    
-    network:
-
         
