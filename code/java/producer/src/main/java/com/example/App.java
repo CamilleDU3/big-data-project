@@ -8,7 +8,7 @@ public class App
 {
     public static void main( String[] args )
     {
-        String bootstrapServers = "localhost:9092";
+        String bootstrapServers = "kafka1:9092";
 
         // Set the topic to which you want to send messages
         String topic = "Insertion";
@@ -26,22 +26,21 @@ public class App
         // Create a Kafka producer
         Producer<String, String> producer = new KafkaProducer<>(properties);
 
-        try {
-            // Produce a sample message to the topic
-            String key = "key1";
-            String value = "Hello, Kafka!";
-            ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
+        // Produce a sample message to the topic
+        String key = "key1";
+        String value = "Hello, Kafka!";
+        ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
+        System.out.println("\n---------------------------------------------------------------------\n");
 
-            // Send the record to the Kafka topic
-            producer.send(record);
+        // Send the record to the Kafka topic
+        producer.send(record);
+        System.out.println("Message: \'" + value + "\' was sent successfully!");
+        System.out.println("\n---------------------------------------------------------------------\n");
 
-            System.out.println("Message sent successfully!");
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            // Close the producer
-            producer.close();
-        }
-        System.out.println( "Hello World!" );
+        // Close the producer
+        producer.close();
+
+
+        
     }
 }

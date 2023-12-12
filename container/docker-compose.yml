@@ -18,11 +18,6 @@ services:
         volumes:
             - ./kafka/logs:/var/lib/kafka/data
             - ./kafka/resources:/home
-        command: >
-            /bin/sh -c "
-            /opt/bitnami/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic Insertion &&
-            /opt/bitnami/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --producer.config /opt/bitnami/kafka/config/producer.properties --topic Insertion < /home/fr-esr-insertion_professionnelle-master_donnees_nationales.csv
-            "
     kafka-ui:
         container_name: kafka-ui
         image: 'provectuslabs/kafka-ui:latest'
@@ -56,8 +51,34 @@ services:
         depends_on:
             - postgres
             - kafka1
+            - producer
+            - consumer
         ports:
             #- 8080:8080
             - 80:80
         image: openjdk:latest
         
+    producer:
+        container_name: producer
+        volumes:
+            - ./producer:/app/java
+        command: ["java", "-jar", "/app/java/producer-1.0-SNAPSHOT-jar-with-dependencies.jar"]
+        depends_on:
+            - kafka1
+            - kafka-ui
+        image: openjdk:latest
+
+    consumer:
+        container_name: consumer
+        volumes:
+            - ./consumer:/app/java
+        environment:
+            DATABASE_URL: jdbc:postgresql://postgres:5432/dung
+            DATABASE_USER: dung
+            DATABASE_PASSWORD: dung
+        command: ["java", "-jar", "/app/java/consumer-1.0-SNAPSHOT-jar-with-dependencies.jar"]
+        depends_on:
+            - kafka1
+            - kafka-ui
+            - producer
+        image: openjdk:latest
