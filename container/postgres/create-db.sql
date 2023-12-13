@@ -11,6 +11,19 @@ CREATE TABLE worker (
     age INT
 );
 
+CREATE TABLE data (
+    year VARCHAR(255),
+    genre VARCHAR(255),
+    disciplines VARCHAR(255),
+    domaine VARCHAR(255),
+    secteurDisciplinaire VARCHAR(255),
+    partEmploisStables INTEGER,
+    partEmploisTempsPlein INTEGER,
+    salaireNetMensuelTempsPlein INTEGER,
+    salaireNetMensuelNational INTEGER
+);
+
+
 -- Insert data into the worker table
 INSERT INTO worker (name, age) VALUES ('Thibault', 9000);
 INSERT INTO worker (name, age) VALUES ('Camille', 0);

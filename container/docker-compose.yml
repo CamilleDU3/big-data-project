@@ -39,10 +39,10 @@ services:
             - 5432:5432
         image: postgres:16.1
         
-    java_app:
-        container_name: spark
+    dung:
+        container_name: dung
         volumes:
-            - ./java:/app/java  
+            - ./dung:/app/java  
         environment:
             DATABASE_URL: jdbc:postgresql://postgres:5432/dung
             DATABASE_USER: dung
