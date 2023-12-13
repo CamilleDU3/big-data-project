@@ -11,6 +11,7 @@ import java.util.*;
 import java.io.IOException;
 import java.lang.Thread;
 
+//the version with spark stream kafka
 // import org.apache.kafka.clients.consumer.*;
 
 // import org.apache.spark.*;
@@ -23,16 +24,10 @@ import java.lang.Thread;
 // import org.apache.spark.streaming.kafka010.LocationStrategies;
 // import org.apache.spark.streaming.Duration;
 // import org.apache.spark.streaming.api.java.JavaInputDStream;
-// import org.apache.spark.sql;
 
 
 
-
-// import org.apache.spark.sql.*;
-// import org.apache.spark.sql.streaming.*;
-// import java.lang.reflect.Constructor;
-// import java.nio.ByteBuffer;
-
+//the simple version with dataset that works
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -43,6 +38,16 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.Properties;
 
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+
+//the version with the databyte
+//import org.apache.spark.sql;
+
+// import org.apache.spark.sql.*;
+// import org.apache.spark.sql.streaming.*;
+// import java.lang.reflect.Constructor;
+// import java.nio.ByteBuffer;
+
 public class App {
     public static void main(String[] args) throws Exception {
         Properties properties = new Properties();
@@ -50,25 +55,131 @@ public class App {
         properties.put(ConsumerConfig.GROUP_ID_CONFIG, "my-group");
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true");
 
         // Create Kafka consumer
         Consumer<String, String> consumer = new KafkaConsumer<>(properties);
 
         // Subscribe to the 'Insertion' topic
-        consumer.subscribe(Collections.singletonList("Insertion"));
+        consumer.subscribe(Arrays.asList("Test"));
+        consumer.subscribe(Arrays.asList("Insertion"));
 
-        consumer.seekToBeginning(consumer.assignment());
-
-        // Poll for records
+        //Poll for records
         while (true) {
-            ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(10000));
-            System.out.println("result = " + records.records("Insertion"));
-            
-            records.forEach(record ->
-                System.out.printf("Consumed record with key %s and value %s%n", record.key(), record.value())
-            );
+            ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
+            for (ConsumerRecord<String, String> record : records) {
+                System.out.println("(TEST)Key: " + record.key() + ", Value: " + record.value());
+                System.out.println("Partition: " + record.partition() + ", Offset:" + record.offset());
+                
+                String[] values = record.value().split(";");
+                if (values.length >= 31) {  // Ensure that the record has enough columns
+                    String year = values[0].trim();
+                    String genre = values[3].trim().replaceAll("'", "''");
+                    String disciplines = values[4].trim().replaceAll("'", "''");
+                    String domaine = values[6].trim().replaceAll("'", "''");
+                    String secteurDisciplinaire = values[9].trim().replaceAll("'", "''");
+
+                    int partEmploisStables = -1;
+                    int partEmploisTempsPlein = -1;
+                    int salaireNetMensuelTempsPlein = -1;
+                    int salaireNetMensuelNational = -1;
+                    try {
+                        partEmploisStables = Integer.parseInt(values[20].trim().replaceAll("ns", "-1"));
+                    } catch (Exception e) {
+                        partEmploisStables = -1;
+                    }
+                    try {
+                        partEmploisTempsPlein = Integer.parseInt(values[21].trim().replaceAll("ns", "-1"));
+                    } catch (Exception e) {
+                        partEmploisTempsPlein = -1;
+                    }
+                    try {
+                        salaireNetMensuelTempsPlein = Integer.parseInt(values[22].trim().replaceAll("ns", "-1"));
+                    } catch (Exception e) {
+                        salaireNetMensuelTempsPlein = -1;
+                    }
+                    try {
+                        salaireNetMensuelNational = Integer.parseInt(values[27].trim().replaceAll("ns", "-1"));
+                    } catch (Exception e) {
+                        salaireNetMensuelNational = -1;
+                    }
+                    // Create a string with the required values
+                    String result = String.format("'%s','%s','%s','%s','%s',%d,%d,%d,%d",
+                            year, genre, disciplines, domaine, secteurDisciplinaire,
+                            partEmploisStables, partEmploisTempsPlein,
+                            salaireNetMensuelTempsPlein, salaireNetMensuelNational);
+                    // Replace single quotes in strings with two consecutive single quotes
+                    
+                    
+                    System.out.println("\n result = " + result + "\n");
+                    writeInBDD(result);
+                }
+            }
         }
 
+        
+        // Map<String, Object> kafkaParams = new HashMap<>();
+        // kafkaParams.put("bootstrap.servers", "kafka1:9092");
+        // kafkaParams.put("group.id", "insertion-topic-consumer");
+        // kafkaParams.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+        // kafkaParams.put("value.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
+        // kafkaParams.put("ConsumerConfig.AUTO_OFFSET_RESET_CONFIG", "earliest");
+
+        // Map<String, Object> kafkaParams = new HashMap<>();
+        // kafkaParams.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "kafka1:9092");
+        // kafkaParams.put(ConsumerConfig.GROUP_ID_CONFIG, "my-group");
+        // kafkaParams.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        // kafkaParams.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        // kafkaParams.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true");
+
+        // String topic = "Insertion";
+        // SparkConf conf = new SparkConf().setAppName("project").setMaster("local[*]");
+        // JavaStreamingContext ssc = new JavaStreamingContext(conf, new Duration(250));
+        // final JavaInputDStream<ConsumerRecord<String, String>> stream =
+        //     KafkaUtils.createDirectStream(
+        //             ssc,
+        //             LocationStrategies.PreferConsistent(),
+        //             ConsumerStrategies.<String, String>Subscribe(Arrays.asList(topic), kafkaParams)
+        //     );
+
+        // stream.foreachRDD(records -> {
+        //     System.out.println("test1");
+        //     records.foreach(record -> {
+        //         System.out.println("test2");
+
+        //         String[] values = record.value().split(";");
+        //         if (values.length >= 31) {  // Ensure that the record has enough columns
+        //             System.out.println("test3");
+
+        //             String year = values[0].trim();
+        //             String genre = values[3].trim();
+        //             String disciplines = values[4].trim();
+        //             String domaine = values[6].trim();
+        //             String secteurDisciplinaire = values[9].trim();
+        //             int partEmploisStables = Integer.parseInt(values[20].trim());
+        //             int partEmploisTempsPlein = Integer.parseInt(values[21].trim());
+        //             int salaireNetMensuelTempsPlein = Integer.parseInt(values[22].trim());
+        //             int salaireNetMensuelNational = Integer.parseInt(values[27].trim());
+
+        //             // Create a string with the required values
+        //             String result = String.format("%s,%s,%s,%s,%s,%d,%d,%d,%d",
+        //                     year, genre, disciplines, domaine, secteurDisciplinaire,
+        //                     partEmploisStables, partEmploisTempsPlein,
+        //                     salaireNetMensuelTempsPlein, salaireNetMensuelNational);
+        //             System.out.println("");
+        //             System.out.println("result = ");
+        //             System.out.println(result);
+        //             System.out.println("");
+        //             writeInBDD(result);
+        //         }
+        //     });
+        // });
+        // try {
+        //     ssc.start();
+        //     ssc.awaitTermination();
+        // } catch (Exception e) {
+        //     e.printStackTrace();
+        //  }
 
 
         // // Apply the reflective hack to make DirectByteBuffer constructor accessible
@@ -287,8 +398,9 @@ public class App {
                 System.out.println("Connected to the PostgreSQL server.");
 
                 // Sample query
-                String query = "INSERT INTO worker (name, age) VALUES ("+value+")";
-                
+                String query = "INSERT INTO data VALUES ("+value+")";
+                System.out.println("query:");
+                System.out.println(query);
                 try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
                     try (ResultSet resultSet = preparedStatement.executeQuery()) {
                         /*

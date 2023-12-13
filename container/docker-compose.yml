@@ -66,6 +66,7 @@ services:
         depends_on:
             - kafka1
             - kafka-ui
+            - consumer
         image: openjdk:latest
 
     consumer:
@@ -80,5 +81,4 @@ services:
         depends_on:
             - kafka1
             - kafka-ui
-            - producer
         image: openjdk:latest
