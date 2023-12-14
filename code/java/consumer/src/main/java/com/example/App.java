@@ -77,7 +77,7 @@ public class App {
         stream.foreachRDD(records -> {
             records.foreach(record -> {
                     //Poll for records
-                    while (true) {
+                    //while (true) {
                         //ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
                         //for (ConsumerRecord<String, String> record : records) {
                             System.out.println("(TEST)Key: " + record.key() + ", Value: " + record.value());
@@ -127,7 +127,7 @@ public class App {
                                 writeInBDD(result);
                             }
                         //}
-                    }
+                    //}
                 });
             });
 
@@ -432,7 +432,6 @@ public class App {
 
             // Establish a connection
             try (Connection connection = DriverManager.getConnection(jdbcUrl, username, password)) {
-                System.out.println("Connected to the PostgreSQL server.");
 
                 // Sample query
                 String query = "INSERT INTO data VALUES ("+value+")";
